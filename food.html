@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Дневник Питания</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <style>
+      :root {
+        --bg-gradient: linear-gradient(
+          135deg,
+          #1e1e1e 0%,
+          #2d2d2d 50%,
+          #3a3a3a 100%
+        );
+        --card-bg: rgba(30, 30, 30, 0.9);
+        --text-color: #f0f0f0;
+        --accent-color: #ff6f00;
+        --accent-gradient: linear-gradient(to right, #ff8a00, #e52e00);
+        --input-bg: #333333;
+        --input-border: #ffab40;
+        --shadow-color: rgba(255, 111, 0, 0.3);
+      }
+      /* Красивая фиксированная навигация */
+      .navbar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        background: rgba(30, 30, 30, 0.95);
+        backdrop-filter: blur(10px);
+        box-shadow: 0 4px 20px rgba(255, 111, 0, 0.2);
+        z-index: 1000;
+        transition: all 0.3s ease;
+      }
+
+      body.light .navbar {
+        background: rgba(255, 255, 255, 0.9);
+        box-shadow: 0 4px 20px rgba(255, 152, 0, 0.15);
+      }
+
+      .nav-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 15px 20px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 50px;
+      }
+
+      .nav-link {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        color: #ccc;
+        text-decoration: none;
+        font-weight: bold;
+        font-size: 16px;
+        transition: all 0.3s ease;
+        padding: 10px 20px;
+        border-radius: 12px;
+      }
+
+      body.light .nav-link {
+        color: #666;
+      }
+
+      .nav-link i {
+        font-size: 24px;
+        margin-bottom: 8px;
+        color: var(--accent-color);
+        transition: transform 0.3s ease;
+      }
+
+      .nav-link span {
+        transition: color 0.3s ease;
+      }
+
+      .nav-link:hover {
+        color: white;
+        background: rgba(255, 111, 0, 0.2);
+        transform: translateY(-3px);
+      }
+
+      body.light .nav-link:hover {
+        color: #333;
+        background: rgba(255, 111, 0, 0.15);
+      }
+
+      .nav-link:hover i {
+        transform: scale(1.2) rotate(5deg);
+      }
+
+      /* Активная страница */
+      .nav-link.active {
+        color: white;
+        background: var(--accent-gradient);
+      }
+
+      body.light .nav-link.active {
+        color: white;
+        background: var(--accent-gradient);
+      }
+
+      /* Отступ для контента под фиксированным хедером */
+      .container {
+        margin-top: 90px; /* важно! чтобы контент не скрывался под хедером */
+      }
+      body.light {
+        --bg-gradient: linear-gradient(
+          135deg,
+          #fff3e0 0%,
+          #ffe0b2 50%,
+          #ffcc80 100%
+        );
+        --card-bg: rgba(255, 255, 255, 0.85);
+        --text-color: #333;
+        --accent-color: #e65100;
+        --input-bg: #fff8e1;
+        --input-border: #ffab40;
+        --shadow-color: rgba(255, 152, 0, 0.2);
+      }
+
+      body {
+        font-family: "Segoe UI", Arial, sans-serif;
+        margin: 0;
+        padding: 20px;
+        min-height: 100vh;
+        background: var(--bg-gradient);
+        color: var(--text-color);
+        transition: all 0.5s ease;
+      }
+
+      .container {
+        background-color: var(--card-bg);
+        backdrop-filter: blur(10px);
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px var(--shadow-color);
+        max-width: 900px;
+        margin: 0 auto;
+        position: relative;
+      }
+
+      nav {
+        text-align: center;
+        margin-bottom: 30px;
+      }
+
+      nav a {
+        color: var(--accent-color);
+        text-decoration: none;
+        font-size: 18px;
+        margin: 0 20px;
+        font-weight: bold;
+      }
+
+      nav a.active {
+        text-decoration: underline;
+      }
+
+      .theme-toggle {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background: none;
+        border: none;
+        font-size: 22px;
+        color: var(--accent-color);
+        cursor: pointer;
+      }
+
+      h1 {
+        text-align: center;
+        color: var(--accent-color);
+        margin-bottom: 20px;
+      }
+
+      .categories {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 20px;
+        margin-bottom: 40px;
+      }
+
+      .category {
+        background: rgba(0, 0, 0, 0.2);
+        padding: 15px;
+        border-radius: 15px;
+      }
+
+      body.light .category {
+        background: rgba(255, 255, 255, 0.4);
+      }
+
+      .category h2 {
+        color: var(--accent-color);
+        text-align: center;
+        margin-bottom: 15px;
+      }
+
+      .food-item {
+        display: flex;
+        align-items: center;
+        background: var(--input-bg);
+        border-radius: 12px;
+        padding: 10px;
+        margin-bottom: 10px;
+        transition: transform 0.3s;
+      }
+
+      .food-item:hover {
+        transform: translateY(-3px);
+      }
+
+      .food-item img {
+        width: 80px;
+        height: 80px;
+        object-fit: contain;
+        background: white;
+        padding: 10px;
+        border-radius: 12px;
+        margin-right: 15px;
+      }
+
+      .food-info {
+        flex: 1;
+      }
+
+      .food-info h3 {
+        margin: 0 0 5px;
+        font-size: 16px;
+      }
+
+      .food-info p {
+        margin: 3px 0;
+        font-size: 14px;
+        color: #ccc;
+      }
+
+      body.light .food-info p {
+        color: #666;
+      }
+
+      .add-btn {
+        background: var(--accent-gradient);
+        color: white;
+        border: none;
+        padding: 8px 12px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 14px;
+      }
+
+      .summary {
+        background: rgba(0, 0, 0, 0.3);
+        padding: 20px;
+        border-radius: 15px;
+        text-align: center;
+      }
+
+      body.light .summary {
+        background: rgba(255, 255, 255, 0.5);
+      }
+
+      .summary h2 {
+        color: var(--accent-color);
+      }
+
+      #todayCalories,
+      #todayProtein,
+      #todayFat,
+      #todayCarbs {
+        font-size: 24px;
+        font-weight: bold;
+        margin: 10px 0;
+      }
+
+      #mealList {
+        margin-top: 20px;
+        text-align: left;
+      }
+
+      .meal-entry {
+        background: var(--input-bg);
+        padding: 10px;
+        border-radius: 10px;
+        margin-bottom: 8px;
+        display: flex;
+        justify-content: space-between;
+      }
+
+      .remove-btn {
+        background: #e91e63;
+        color: white;
+        border: none;
+        padding: 5px 10px;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+
+      @media (max-width: 600px) {
+        .container {
+          padding: 20px;
+        }
+        .categories {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <button class="theme-toggle" id="themeToggle">
+        <i class="fas fa-moon"></i>
+      </button>
+
+      <header class="navbar">
+        <div class="nav-container">
+          <a href="index.html" class="nav-link">
+            <i class="fas fa-calculator"></i>
+            <span>Калькулятор</span>
+          </a>
+          <a href="food.html" class="nav-link">
+            <i class="fas fa-utensils"></i>
+            <span>Дневник питания</span>
+          </a>
+        </div>
+      </header>
+
+      <h1>Дневник Питания</h1>
+      <p style="text-align: center">
+        Добавляй продукты и отслеживай потребление за день (данные сохраняются в
+        браузере)
+      </p>
+
+      <div class="categories">
+        <div class="category">
+          <h2>Белки</h2>
+          <div
+            class="food-item"
+            data-cal="165"
+            data-p="31"
+            data-f="3.6"
+            data-c="0"
+          >
+            <img
+              src="https://media.istockphoto.com/id/1395511591/vector/grilled-brown-chicken-meat-food-cartoon-set-whole-fried-chicken-with-hen-leg-wing-and-fillet.jpg?s=612x612&w=0&k=20&c=WNoM_rPawtmiufYKqclzkf6KO_17uim_6g7kgXlG4CM="
+              alt="Куриная грудка"
+            />
+            <div class="food-info">
+              <h3>Куриная грудка (100г)</h3>
+              <p>165 ккал | Б:31г | Ж:3.6г | У:0г</p>
+            </div>
+            <button class="add-btn">+100г</button>
+          </div>
+
+          <div
+            class="food-item"
+            data-cal="208"
+            data-p="20"
+            data-f="13"
+            data-c="0"
+          >
+            <img
+              src="https://media.istockphoto.com/id/1457645117/vector/salmon-steak-flat-icon-seafood-fresh-fish-packaged-food.jpg?s=612x612&w=is&k=20&c=iVXBeN1WNOvKeTC-8p5JvYmRQth6TndN-ooZYWjIrGA="
+              alt="Лосось"
+            />
+            <div class="food-info">
+              <h3>Лосось (100г)</h3>
+              <p>208 ккал | Б:20г | Ж:13г | У:0г</p>
+            </div>
+            <button class="add-btn">+100г</button>
+          </div>
+
+          <div
+            class="food-item"
+            data-cal="155"
+            data-p="13"
+            data-f="11"
+            data-c="1"
+          >
+            <img
+              src="https://static.vecteezy.com/system/resources/previews/014/014/087/non_2x/eggs-food-farm-flat-icon-vector.jpg"
+              alt="Яйца"
+            />
+            <div class="food-info">
+              <h3>Яйца (2 шт.)</h3>
+              <p>155 ккал | Б:13г | Ж:11г | У:1г</p>
+            </div>
+            <button class="add-btn">+2 шт.</button>
+          </div>
+        </div>
+
+        <div class="category">
+          <h2>Жиры</h2>
+          <div
+            class="food-item"
+            data-cal="160"
+            data-p="2"
+            data-f="15"
+            data-c="9"
+          >
+            <img
+              src="https://img.freepik.com/premium-vector/avocado-brown-background_1039703-93.jpg?semt=ais_hybrid&w=740&q=80"
+              alt="Авокадо"
+            />
+            <div class="food-info">
+              <h3>Авокадо (половина)</h3>
+              <p>160 ккал | Б:2г | Ж:15г | У:9г</p>
+            </div>
+            <button class="add-btn">+½</button>
+          </div>
+
+          <div
+            class="food-item"
+            data-cal="164"
+            data-p="6"
+            data-f="14"
+            data-c="4"
+          >
+            <img
+              src="https://media.istockphoto.com/id/2194425309/vector/almond-vector-icon-flat-illustration-of-nuts.jpg?s=612x612&w=is&k=20&c=LsSAEtFxHnv0xwKqweIm89XX9XNAxMjm4GPVcvnzI7Q="
+              alt="Миндаль"
+            />
+            <div class="food-info">
+              <h3>Миндаль (30г)</h3>
+              <p>164 ккал | Б:6г | Ж:14г | У:4г</p>
+            </div>
+            <button class="add-btn">+30г</button>
+          </div>
+
+          <div
+            class="food-item"
+            data-cal="119"
+            data-p="0"
+            data-f="14"
+            data-c="0"
+          >
+            <img
+              src="https://media.gettyimages.com/id/637264196/vector/restaurant-foods-icon-on-flat-color-circle-buttons.jpg?s=612x612&w=gi&k=20&c=Z_E8m1XDdiNfBfka8AFGVSr7Km6LrZbMFj4asyS-NjM="
+              alt="Оливковое масло"
+            />
+            <div class="food-info">
+              <h3>Оливковое масло (1 ст.л.)</h3>
+              <p>119 ккал | Б:0г | Ж:14г | У:0г</p>
+            </div>
+            <button class="add-btn">+1 ст.л.</button>
+          </div>
+        </div>
+
+        <div class="category">
+          <h2>Углеводы</h2>
+          <div
+            class="food-item"
+            data-cal="150"
+            data-p="5"
+            data-f="3"
+            data-c="27"
+          >
+            <img
+              src="https://media.istockphoto.com/id/2162424188/vector/oatmeal-porridge-in-brown-bowl-ear-and-oat-flake-vector-cartoon-flat-illustration-of-healthy.jpg?s=612x612&w=0&k=20&c=QjgRyBxvPoB-BJoK8YpAE1id_pNpVCNNb1YrrtIFVhI="
+              alt="Овсянка"
+            />
+            <div class="food-info">
+              <h3>Овсянка (40г сухой)</h3>
+              <p>150 ккал | Б:5г | Ж:3г | У:27г</p>
+            </div>
+            <button class="add-btn">+40г</button>
+          </div>
+
+          <div
+            class="food-item"
+            data-cal="216"
+            data-p="4"
+            data-f="1"
+            data-c="45"
+          >
+            <img
+              src="https://us.123rf.com/450wm/jemastock/jemastock2304/jemastock230401051/202570314-vegetarian-meal-basmati-rice.jpg?ver=6"
+              alt="Коричневый рис"
+            />
+            <div class="food-info">
+              <h3>Коричневый рис (100г варёного)</h3>
+              <p>216 ккал | Б:4г | Ж:1г | У:45г</p>
+            </div>
+            <button class="add-btn">+100г</button>
+          </div>
+
+          <div
+            class="food-item"
+            data-cal="89"
+            data-p="1"
+            data-f="0"
+            data-c="23"
+          >
+            <img
+              src="https://img.freepik.com/premium-vector/banana-peel-whole-sweet-tropical-fruit-icon-stylized-food-natural-exotic-ripe-healthy-banan-skin-colored-flat-vector-illustration-isolated-white-background_198278-19511.jpg"
+              alt="Банан"
+            />
+            <div class="food-info">
+              <h3>Банан (1 средний)</h3>
+              <p>89 ккал | Б:1г | Ж:0г | У:23г</p>
+            </div>
+            <button class="add-btn">+1 шт.</button>
+          </div>
+
+          <div
+            class="food-item"
+            data-cal="52"
+            data-p="0.3"
+            data-f="0.2"
+            data-c="14"
+          >
+            <img
+              src="https://static.vecteezy.com/system/resources/thumbnails/063/585/149/small/flat-design-fruit-icons-watermelon-orange-apple-vector.jpg"
+              alt="Яблоко"
+            />
+            <div class="food-info">
+              <h3>Яблоко (1 среднее)</h3>
+              <p>52 ккал | Б:0.3г | Ж:0.2г | У:14г</p>
+            </div>
+            <button class="add-btn">+1 шт.</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="summary">
+        <h2>Сегодняшний итог</h2>
+        <p>Калории: <span id="todayCalories">0</span> ккал</p>
+        <p>
+          Белки: <span id="todayProtein">0</span> г | Жиры:
+          <span id="todayFat">0</span> г | Углеводы:
+          <span id="todayCarbs">0</span> г
+        </p>
+
+        <div id="mealList"></div>
+        <button
+          id="clearDay"
+          style="
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: #e91e63;
+            color: white;
+            border: none;
+            border-radius: 10px;
+          "
+        >
+          Очистить день
+        </button>
+      </div>
+    </div>
+
+    <script>
+      // Ждём полной загрузки страницы
+      document.addEventListener("DOMContentLoaded", function () {
+        // Переключатель темы
+        const themeToggle = document.querySelector(".theme-toggle");
+        const body = document.body;
+        const icon = themeToggle.querySelector("i");
+
+        // Применяем сохранённую тему
+        if (localStorage.getItem("theme") === "light") {
+          body.classList.add("light");
+          icon.classList.remove("fa-moon");
+          icon.classList.add("fa-sun");
+        } else {
+          body.classList.remove("light");
+          icon.classList.remove("fa-sun");
+          icon.classList.add("fa-moon");
+        }
+
+        // Обработчик клика
+        themeToggle.addEventListener("click", () => {
+          body.classList.toggle("light");
+
+          if (body.classList.contains("light")) {
+            icon.classList.remove("fa-moon");
+            icon.classList.add("fa-sun");
+            localStorage.setItem("theme", "light");
+          } else {
+            icon.classList.remove("fa-sun");
+            icon.classList.add("fa-moon");
+            localStorage.setItem("theme", "dark");
+          }
+        });
+
+        // Авто-выделение активной ссылки
+        const currentPage =
+          window.location.pathname.split("/").pop() || "index.html";
+        document.querySelectorAll(".nav-link").forEach((link) => {
+          if (link.getAttribute("href") === currentPage) {
+            link.classList.add("active");
+          }
+        });
+      });
+
+      // === Здесь код калькулятора (для index.html) или дневника (для food.html) ===
+      // Вставь свой остальной код ниже (расчёт калорий или updateSummary и т.д.)
+    </script>
+  </body>
+</html>

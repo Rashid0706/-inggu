@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Калькулятор Калорий и БЖУ</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+
+    <style>
+      :root {
+        --bg-gradient: linear-gradient(
+          135deg,
+          #1e1e1e 0%,
+          #2d2d2d 50%,
+          #3a3a3a 100%
+        );
+        --card-bg: rgba(30, 30, 30, 0.9);
+        --text-color: #f0f0f0;
+        --accent-color: #ff6f00;
+        --accent-gradient: linear-gradient(to right, #ff8a00, #e52e00);
+        --input-bg: #333333;
+        --input-border: #ffab40;
+        --result-bg: linear-gradient(to bottom, #2a2a2a, #383838);
+        --shadow-color: rgba(255, 111, 0, 0.3);
+        --protein-color: #e91e63;
+        --fat-color: #ffc107;
+        --carb-color: #4caf50;
+      }
+      /* Красивая фиксированная навигация */
+      .navbar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        background: rgba(30, 30, 30, 0.95);
+        backdrop-filter: blur(10px);
+        box-shadow: 0 4px 20px rgba(255, 111, 0, 0.2);
+        z-index: 1000;
+        transition: all 0.3s ease;
+      }
+
+      body.light .navbar {
+        background: rgba(255, 255, 255, 0.9);
+        box-shadow: 0 4px 20px rgba(255, 152, 0, 0.15);
+      }
+
+      .nav-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 15px 20px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 50px;
+      }
+
+      .nav-link {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        color: #ccc;
+        text-decoration: none;
+        font-weight: bold;
+        font-size: 16px;
+        transition: all 0.3s ease;
+        padding: 10px 20px;
+        border-radius: 12px;
+      }
+
+      body.light .nav-link {
+        color: #666;
+      }
+
+      .nav-link i {
+        font-size: 24px;
+        margin-bottom: 8px;
+        color: var(--accent-color);
+        transition: transform 0.3s ease;
+      }
+
+      .nav-link span {
+        transition: color 0.3s ease;
+      }
+
+      .nav-link:hover {
+        color: white;
+        background: rgba(255, 111, 0, 0.2);
+        transform: translateY(-3px);
+      }
+
+      body.light .nav-link:hover {
+        color: #333;
+        background: rgba(255, 111, 0, 0.15);
+      }
+
+      .nav-link:hover i {
+        transform: scale(1.2) rotate(5deg);
+      }
+
+      /* Активная страница */
+      .nav-link.active {
+        color: white;
+        background: var(--accent-gradient);
+      }
+
+      body.light .nav-link.active {
+        color: white;
+        background: var(--accent-gradient);
+      }
+
+      /* Отступ для контента под фиксированным хедером */
+      .container {
+        margin-top: 90px; /* важно! чтобы контент не скрывался под хедером */
+      }
+      body.light {
+        --bg-gradient: linear-gradient(
+          135deg,
+          #fff3e0 0%,
+          #ffe0b2 50%,
+          #ffcc80 100%
+        );
+        --card-bg: rgba(255, 255, 255, 0.85);
+        --text-color: #333;
+        --accent-color: #e65100;
+        --input-bg: #fff8e1;
+        --input-border: #ffab40;
+        --result-bg: linear-gradient(to bottom, #fff3e0, #ffe0b2);
+        --shadow-color: rgba(255, 152, 0, 0.2);
+        --protein-color: #c2185b;
+        --fat-color: #ffa000;
+        --carb-color: #388e3c;
+      }
+
+      body {
+        font-family: "Segoe UI", Arial, sans-serif;
+        margin: 0;
+        padding: 20px;
+        min-height: 100vh;
+        background: var(--bg-gradient);
+        color: var(--text-color);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        transition: all 0.5s ease;
+      }
+
+      .container {
+        background-color: var(--card-bg);
+        backdrop-filter: blur(10px);
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px var(--shadow-color);
+        max-width: 650px;
+        width: 100%;
+        position: relative;
+      }
+
+      .theme-toggle {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background: none;
+        border: none;
+        font-size: 22px;
+        color: var(--accent-color);
+        cursor: pointer;
+      }
+
+      h1 {
+        text-align: center;
+        color: var(--accent-color);
+        margin-bottom: 25px;
+        font-size: 26px;
+      }
+
+      /* Компактные поля с метками справа */
+      .form-grid {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 8px 15px; /* вертикаль меньше, горизонтально нормально */
+        align-items: center;
+        margin-bottom: 15px;
+      }
+
+      .form-grid label {
+        text-align: right;
+        font-weight: 600;
+        color: var(--text-color);
+        padding-right: 10px;
+        font-size: 15px;
+      }
+
+      .form-grid .field-wrapper {
+        display: flex;
+        align-items: center;
+      }
+
+      .form-grid i {
+        font-size: 20px;
+        color: var(--accent-color);
+        margin-right: 10px;
+      }
+
+      .form-grid input,
+      .form-grid select {
+        width: 100%;
+        padding: 10px;
+        border: 2px solid var(--input-border);
+        border-radius: 10px;
+        background-color: var(--input-bg);
+        color: var(--text-color);
+        font-size: 15px;
+        transition: all 0.3s ease;
+      }
+
+      .form-grid input:focus,
+      .form-grid select:focus {
+        outline: none;
+        border-color: var(--accent-color);
+        box-shadow: 0 0 10px var(--shadow-color);
+      }
+
+      button {
+        grid-column: 1 / -1;
+        background: var(--accent-gradient);
+        color: white;
+        padding: 12px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 17px;
+        font-weight: bold;
+        transition: all 0.4s ease;
+      }
+
+      button:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 20px var(--shadow-color);
+      }
+
+      #result {
+        margin-top: 30px;
+        padding: 25px;
+        background: var(--result-bg);
+        border-radius: 15px;
+        box-shadow: 0 5px 15px var(--shadow-color);
+        opacity: 0;
+        transform: translateY(20px);
+        transition: all 0.8s ease;
+      }
+
+      #result.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      #result h2 {
+        color: var(--accent-color);
+        text-align: center;
+        margin-top: 0;
+      }
+
+      .macros {
+        margin-top: 25px;
+      }
+
+      .macro-item {
+        margin-bottom: 20px;
+      }
+
+      .macro-label {
+        display: flex;
+        align-items: center;
+        font-weight: bold;
+        margin-bottom: 8px;
+        font-size: 18px;
+      }
+
+      .macro-label i {
+        font-size: 22px;
+        margin-right: 10px;
+      }
+
+      .progress-container {
+        height: 30px;
+        background-color: #444;
+        border-radius: 15px;
+        overflow: hidden;
+      }
+
+      body.light .progress-container {
+        background-color: #ddd;
+      }
+
+      .progress-bar {
+        height: 100%;
+        width: 0;
+        border-radius: 15px;
+        transition: width 1.5s ease-in-out;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.7);
+      }
+
+      .protein {
+        background: var(--protein-color);
+      }
+      .fat {
+        background: var(--fat-color);
+      }
+      .carb {
+        background: var(--carb-color);
+      }
+
+      @media (max-width: 600px) {
+        .form-grid {
+          grid-template-columns: 1fr;
+          gap: 6px;
+        }
+        .form-grid label {
+          text-align: left;
+          padding-right: 0;
+        }
+        .form-grid .field-wrapper {
+          margin-left: 30px;
+        }
+        .container {
+          padding: 20px;
+        }
+        h1 {
+          font-size: 23px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <button class="theme-toggle" id="themeToggle">
+        <i class="fas fa-moon"></i>
+      </button>
+      <header class="navbar">
+        <div class="nav-container">
+          <a href="index.html" class="nav-link">
+            <i class="fas fa-calculator"></i>
+            <span>Калькулятор</span>
+          </a>
+          <a href="food.html" class="nav-link">
+            <i class="fas fa-utensils"></i>
+            <span>Дневник питания</span>
+          </a>
+        </div>
+      </header>
+      <h1>Калькулятор Калорий и БЖУ</h1>
+
+      <form id="calorieForm" class="form-grid">
+        <label for="gender">Пол:</label>
+        <div class="field-wrapper">
+          <i class="fas fa-venus-mars"></i>
+          <select id="gender" required>
+            <option value="">Выберите</option>
+            <option value="male">Мужской</option>
+            <option value="female">Женский</option>
+          </select>
+        </div>
+
+        <label for="age">Возраст:</label>
+        <div class="field-wrapper">
+          <i class="fas fa-birthday-cake"></i>
+          <input type="number" id="age" min="1" max="120" required />
+        </div>
+
+        <label for="weight">Вес:</label>
+        <div class="field-wrapper">
+          <i class="fas fa-weight"></i>
+          <input type="number" id="weight" min="1" step="0.1" required />
+        </div>
+
+        <label for="height">Рост:</label>
+        <div class="field-wrapper">
+          <i class="fas fa-ruler-vertical"></i>
+          <input type="number" id="height" min="1" required />
+        </div>
+
+        <label for="activity">Активность:</label>
+        <div class="field-wrapper">
+          <i class="fas fa-running"></i>
+          <select id="activity" required>
+            <option value="">Выберите</option>
+            <option value="1.2">Сидячий</option>
+            <option value="1.375">Лёгкая</option>
+            <option value="1.55">Средняя</option>
+            <option value="1.725">Высокая</option>
+            <option value="1.9">Экстремальная</option>
+          </select>
+        </div>
+
+        <label for="goal">Цель:</label>
+        <div class="field-wrapper">
+          <i class="fas fa-bullseye"></i>
+          <select id="goal" required>
+            <option value="">Выберите</option>
+            <option value="loss">Похудение</option>
+            <option value="gain">Набор общей массы</option>
+            <option value="muscle">Чистый набор мышц</option>
+          </select>
+        </div>
+
+        <button type="submit">
+          <i class="fas fa-calculator"></i> Рассчитать
+        </button>
+      </form>
+
+      <div id="result">
+        <h2>Ваши результаты</h2>
+        <p id="bmr"></p>
+        <p id="tdee"></p>
+        <p id="calories"></p>
+        <p id="advice"></p>
+
+        <div class="macros">
+          <h2 style="text-align: center">Распределение БЖУ</h2>
+
+          <div class="macro-item">
+            <div class="macro-label">
+              <i class="fas fa-drumstick-bite"></i> Белки
+            </div>
+            <div class="progress-container">
+              <div class="progress-bar protein" id="proteinBar">0%</div>
+            </div>
+            <p id="proteinGrams"></p>
+          </div>
+
+          <div class="macro-item">
+            <div class="macro-label"><i class="fas fa-cheese"></i> Жиры</div>
+            <div class="progress-container">
+              <div class="progress-bar fat" id="fatBar">0%</div>
+            </div>
+            <p id="fatGrams"></p>
+          </div>
+
+          <div class="macro-item">
+            <div class="macro-label">
+              <i class="fas fa-bread-slice"></i> Углеводы
+            </div>
+            <div class="progress-container">
+              <div class="progress-bar carb" id="carbBar">0%</div>
+            </div>
+            <p id="carbGrams"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Ждём полной загрузки страницы
+      document.addEventListener("DOMContentLoaded", function () {
+        // Переключатель темы
+        const themeToggle = document.querySelector(".theme-toggle");
+        const body = document.body;
+        const icon = themeToggle.querySelector("i");
+
+        // Применяем сохранённую тему
+        if (localStorage.getItem("theme") === "light") {
+          body.classList.add("light");
+          icon.classList.remove("fa-moon");
+          icon.classList.add("fa-sun");
+        } else {
+          body.classList.remove("light");
+          icon.classList.remove("fa-sun");
+          icon.classList.add("fa-moon");
+        }
+
+        // Обработчик клика
+        themeToggle.addEventListener("click", () => {
+          body.classList.toggle("light");
+
+          if (body.classList.contains("light")) {
+            icon.classList.remove("fa-moon");
+            icon.classList.add("fa-sun");
+            localStorage.setItem("theme", "light");
+          } else {
+            icon.classList.remove("fa-sun");
+            icon.classList.add("fa-moon");
+            localStorage.setItem("theme", "dark");
+          }
+        });
+
+        // Авто-выделение активной ссылки
+        const currentPage =
+          window.location.pathname.split("/").pop() || "index.html";
+        document.querySelectorAll(".nav-link").forEach((link) => {
+          if (link.getAttribute("href") === currentPage) {
+            link.classList.add("active");
+          }
+        });
+      });
+
+      // === Здесь код калькулятора (для index.html) или дневника (для food.html) ===
+      // Вставь свой остальной код ниже (расчёт калорий или updateSummary и т.д.)
+    </script>
+  </body>
+</html>
